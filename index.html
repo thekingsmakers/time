@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Time Converter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/luxon@3.4.4/build/global/luxon.min.js"></script>
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        
+        /* Animation for time update */
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+        .time-pulse {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="bg-blue-600 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <h1 class="text-3xl font-bold mb-4 md:mb-0">Quick Time Converter</h1>
+                <div class="flex items-center space-x-2">
+                    <span class="text-sm">Current Qatar Time:</span>
+                    <span id="current-qatar-time" class="text-xl font-semibold time-pulse"></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-8">
+        <div class="max-w-3xl mx-auto bg-white rounded-xl shadow-md overflow-hidden p-6">
+            <div class="mb-8">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4">Convert Time to Qatar</h2>
+                <p class="text-gray-600">Enter a time and select its timezone to instantly see the equivalent time in Qatar.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Input Section -->
+                <div class="space-y-4">
+                    <div>
+                        <label for="input-date" class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+                        <input type="date" id="input-date" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label for="input-time" class="block text-sm font-medium text-gray-700 mb-1">Time</label>
+                        <input type="time" id="input-time" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label for="timezone-select" class="block text-sm font-medium text-gray-700 mb-1">From Timezone</label>
+                        <select id="timezone-select" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="UTC">UTC (Coordinated Universal Time)</option>
+                            <option value="Asia/Kolkata">IST (Indian Standard Time)</option>
+                            <option value="America/New_York">EST (Eastern Standard Time)</option>
+                            <option value="America/Chicago">CST (Central Standard Time)</option>
+                            <option value="America/Los_Angeles">PST (Pacific Standard Time)</option>
+                            <option value="Europe/London">GMT (Greenwich Mean Time)</option>
+                            <option value="Europe/Paris">CET (Central European Time)</option>
+                            <option value="Asia/Dubai">GST (Gulf Standard Time)</option>
+                            <option value="Asia/Tokyo">JST (Japan Standard Time)</option>
+                            <option value="Australia/Sydney">AEST (Australian Eastern Time)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Output Section -->
+                <div class="bg-gray-50 rounded-lg p-6 flex flex-col justify-center">
+                    <div class="text-center">
+                        <p class="text-sm text-gray-500 mb-1">Converted to</p>
+                        <h3 class="text-2xl font-bold text-blue-600 mb-2">Qatar Time (AST)</h3>
+                        <div id="converted-time" class="text-3xl font-bold text-gray-800 py-4 px-6 bg-white rounded-lg shadow-inner mb-4">
+                            --:-- --
+                        </div>
+                        <p id="converted-date" class="text-gray-600 text-sm"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Additional Info -->
+            <div class="mt-8 pt-6 border-t border-gray-200">
+                <h3 class="text-lg font-medium text-gray-800 mb-2">Quick Reference</h3>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    <div class="bg-gray-100 p-3 rounded-lg">
+                        <p class="text-sm text-gray-500">Qatar is</p>
+                        <p id="utc-offset" class="font-semibold">UTC+3</p>
+                    </div>
+                    <div class="bg-gray-100 p-3 rounded-lg">
+                        <p class="text-sm text-gray-500">No Daylight Saving</p>
+                        <p class="font-semibold">Always AST</p>
+                    </div>
+                    <div class="bg-gray-100 p-3 rounded-lg">
+                        <p class="text-sm text-gray-500">Current UTC Time</p>
+                        <p id="current-utc-time" class="font-semibold"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-6">
+        <div class="container mx-auto px-4 text-center">
+            <p>&copy; All rights reserved @thekingsmakers 2025</p>
+            <p class="text-gray-400 text-sm mt-1">Built with Luxon.js and Tailwind CSS</p>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize Luxon
+        const { DateTime } = luxon;
+
+        // DOM Elements
+        const inputDate = document.getElementById('input-date');
+        const inputTime = document.getElementById('input-time');
+        const timezoneSelect = document.getElementById('timezone-select');
+        const convertedTime = document.getElementById('converted-time');
+        const convertedDate = document.getElementById('converted-date');
+        const currentQatarTime = document.getElementById('current-qatar-time');
+        const currentUtcTime = document.getElementById('current-utc-time');
+        const utcOffset = document.getElementById('utc-offset');
+
+        // Set default date to today
+        const today = new Date();
+        inputDate.valueAsDate = today;
+        
+        // Set default time to now
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, '0');
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        inputTime.value = `${hours}:${minutes}`;
+
+        // Update current times
+        function updateCurrentTimes() {
+            const now = DateTime.now();
+            
+            // Qatar time
+            const qatarTime = now.setZone('Asia/Qatar');
+            currentQatarTime.textContent = qatarTime.toFormat('hh:mm:ss a, MMM dd');
+            
+            // UTC time
+            const utcTime = now.setZone('UTC');
+            currentUtcTime.textContent = utcTime.toFormat('hh:mm a');
+            
+            // Update every second
+            setTimeout(updateCurrentTimes, 1000);
+        }
+
+        // Convert time function
+        function convertTime() {
+            const dateStr = inputDate.value;
+            const timeStr = inputTime.value;
+            const timezone = timezoneSelect.value;
+            
+            if (!dateStr || !timeStr) return;
+            
+            // Create DateTime object from input
+            const inputDateTime = DateTime.fromISO(`${dateStr}T${timeStr}`, {
+                zone: timezone
+            });
+            
+            // Convert to Qatar time
+            const qatarTime = inputDateTime.setZone('Asia/Qatar');
+            
+            // Update UI
+            convertedTime.textContent = qatarTime.toFormat('hh:mm a');
+            convertedDate.textContent = qatarTime.toFormat('MMMM d, yyyy');
+        }
+
+        // Event listeners
+        inputDate.addEventListener('change', convertTime);
+        inputTime.addEventListener('change', convertTime);
+        timezoneSelect.addEventListener('change', convertTime);
+
+        // Initialize
+        updateCurrentTimes();
+        convertTime();
+
+        // Set UTC offset dynamically
+        const qatarOffset = DateTime.now().setZone('Asia/Qatar').offset / 60;
+        utcOffset.textContent = `UTC${qatarOffset >= 0 ? '+' : ''}${qatarOffset}`;
+    </script>
+</body>
+</html>
